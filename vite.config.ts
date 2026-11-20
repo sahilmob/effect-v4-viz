@@ -9,7 +9,7 @@ export default defineConfig({
     lib: {
       entry: "node_modules/effect/src/index.ts",
       formats: ["es"],
-      fileName: "effect.js",
+      fileName: "effect",
     },
     emptyOutDir: false,
     rolldownOptions: {
