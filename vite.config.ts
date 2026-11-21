@@ -16,5 +16,8 @@ export default defineConfig({
       external: [],
     },
   },
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
+  plugins: [
+    react(),
+    babel({ presets: [reactCompilerPreset(), "@babel/preset-typescript"] }),
+  ],
 });

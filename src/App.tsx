@@ -26,8 +26,8 @@ const rootEffect = Effect.gen(function*(){
     const fiber1 = yield* Effect.forkChild(task(1).pipe(Effect.delay("1 second")));
     const fiber2 = yield* Effect.forkChild(task(2));
 
-    yield Fiber.join(fiber1);
-    yield Fiber.join(fiber2);
+    yield* Fiber.join(fiber1);
+    yield* Fiber.join(fiber2);
 });
         `}
       theme="vs-dark"
