@@ -51,6 +51,27 @@ export default function instrumentEffect(): PluginObj {
           `),
         );
 
+        const consequent = insertionPoint.get("consequent");
+        if (consequent.isBlockStatement()) {
+          const firstStatement = consequent.get("body")?.[0];
+          if (firstStatement) {
+            firstStatement.insertBefore(
+              template.statement.ast(`
+              if (typeof document !== "undefined" && typeof CustomEvent !== "undefined") {
+                document.dispatchEvent(new CustomEvent("effectV4Viz", {
+                  detail: {
+                    type: "fiber:supervision-established",
+                    id: child.id,
+                    creatorId: parent.id,
+                    timestamp: typeof performance !== "undefined" ? performance.now() : Date.now()
+                  }
+                }));
+              }
+            `),
+            );
+          }
+        }
+
         instrumented = true;
       },
     },
