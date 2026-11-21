@@ -3984,7 +3984,7 @@ var mc = (e) => e < 256 ? pc[e] : 255, fse = /* @__PURE__ */ t({
 		return e.yieldNow(fu, this["~effect/Effect/args"] ?? 0);
 	}
 }), wl = Cl(0), Tl = (e) => M(T(e)), El = M(w()), Lse = (e) => E(e) ? El : au(e.value, T), Rse = (e) => bl(() => vl(e())), Dl = (e) => Sn(e), Ol = (e) => bl(() => yl(e())), P = M(void 0), kl = (e) => {
-	let t = typeof e == "function" ? e : e.try, n = typeof e == "function" ? ((e) => new Lf(e, "An error occurred in Effect.try")) : e.catch;
+	let t = typeof e == "function" ? e : e.try, n = typeof e == "function" ? (e) => new Lf(e, "An error occurred in Effect.try") : e.catch;
 	return bl(() => {
 		try {
 			return M(t());
@@ -3995,7 +3995,7 @@ var mc = (e) => e < 256 ? pc[e] : 255, fse = /* @__PURE__ */ t({
 }, Al = (e) => jl(function(t, n) {
 	e(n).then((e) => t(M(e)), (e) => t(Dl(e)));
 }, e.length !== 0), zse = (e) => {
-	let t = typeof e == "function" ? e : e.try, n = typeof e == "function" ? ((e) => new Lf(e, "An error occurred in Effect.tryPromise")) : e.catch;
+	let t = typeof e == "function" ? e : e.try, n = typeof e == "function" ? (e) => new Lf(e, "An error occurred in Effect.tryPromise") : e.catch;
 	return jl(function(e, r) {
 		let i = (e) => bl(() => {
 			try {
@@ -4010,7 +4010,7 @@ var mc = (e) => e < 256 ? pc[e] : 255, fse = /* @__PURE__ */ t({
 			e(i(t));
 		}
 	}, t.length !== 0);
-}, Bse = (e) => C((t) => e(t.id)), Vse = C(M), Hse = Bse(M), jl = (function() {
+}, Bse = (e) => C((t) => e(t.id)), Vse = C(M), Hse = Bse(M), jl = function() {
 	let e = mn({
 		op: "Async",
 		[Wt](e) {
@@ -4027,7 +4027,7 @@ var mc = (e) => e < 256 ? pc[e] : 255, fse = /* @__PURE__ */ t({
 	return t.prototype = e, function(e, n) {
 		return new t(e, n);
 	};
-})(), Use = hn({
+}(), Use = hn({
 	op: "AsyncFinalizer",
 	[qt](e) {
 		e.interruptible && (e.interruptible = !1, e._stack.push(Rd));
@@ -4105,7 +4105,7 @@ var mc = (e) => e < 256 ? pc[e] : 255, fse = /* @__PURE__ */ t({
 	} catch (e) {
 		return Dl(e);
 	}
-}, Vl = (function() {
+}, Vl = function() {
 	let e = mn({
 		op: "Iterator",
 		[Gt](e, t) {
@@ -4127,7 +4127,7 @@ var mc = (e) => e < 256 ? pc[e] : 255, fse = /* @__PURE__ */ t({
 	return t.prototype = e, function(e, n) {
 		return new t(e, n);
 	};
-})(), Hl = c(2, (e, t) => new Wl(e, Gl, M(t))), Ul = function(e) {
+}(), Hl = c(2, (e, t) => new Wl(e, Gl, M(t))), Ul = function(e) {
 	return e._stack.push(this), this[Ut];
 }, Kse = mn({
 	op: "OnSuccess",
@@ -4263,7 +4263,7 @@ var ju = c(3, (e, t, n) => ku(e, (e) => t(e) ? n(e) : vl(e))), Mu = c(3, (e, t, 
 	let r = t(e);
 	return A(r) ? vl(e) : Xl(n(r.success, e), vl(e));
 })), Fu = c(2, (e, t) => Pu(e, Hc, (e) => t(e))), Mce = c(3, (e, t, n) => {
-	let r = Array.isArray(t) ? ((e) => b(e, "_tag") && t.includes(e._tag)) : Ve(t);
+	let r = Array.isArray(t) ? (e) => b(e, "_tag") && t.includes(e._tag) : Ve(t);
 	return Fu(e, (e) => r(e) ? n(e) : P);
 }), Nce = c(2, (e, t) => Pu(e, Kc, (e) => t(e))), Iu = c((e) => Xt(e[0]), (e, t, n, r) => ku(e, (e) => {
 	let i = Gc(e);
@@ -4273,7 +4273,7 @@ var ju = c(3, (e, t, n) => ku(e, (e) => t(e) ? n(e) : vl(e))), Mu = c(3, (e, t, 
 	if (A(i)) return vl(i.failure);
 	let a = t(i.success);
 	return A(a) ? r ? r(a.failure) : vl(e) : n(a.success);
-})), Ru = c((e) => Xt(e[0]), (e, t, n, r) => Iu(e, Array.isArray(t) ? ((e) => b(e, "_tag") && t.includes(e._tag)) : Ve(t), n, r)), Pce = c((e) => Xt(e[0]), (e, t, n) => {
+})), Ru = c((e) => Xt(e[0]), (e, t, n, r) => Iu(e, Array.isArray(t) ? (e) => b(e, "_tag") && t.includes(e._tag) : Ve(t), n, r)), Pce = c((e) => Xt(e[0]), (e, t, n) => {
 	let r;
 	return Lu(e, (e) => (r ??= Object.keys(t), b(e, "_tag") && Oe(e._tag) && r.includes(e._tag) ? O(e) : k(e)), (e) => t[e._tag](e), n);
 }), Fce = c((e) => Xt(e[0]), (e, t, n, r, i) => Iu(e, ((e) => Ve(e, t) && b(e, "reason") && (i !== void 0 || Ve(e.reason, n))), (e) => {
@@ -4447,7 +4447,7 @@ var Hce = function(e, t) {
 }), nle = c(2, (e, t) => Dd(yd(e, t), (e) => bl(() => sd(t, e) ?? P))), xd = (e) => bl(() => {
 	let t = hd();
 	return Dd(e(t), (e) => bl(() => sd(t, e) ?? P));
-}), Sd = (e, t, n) => bu((r) => Hd((i) => F(vd, (a) => Zl(n?.interruptible ? i(e) : e, (e) => dd(a, (n) => Su(t(e, n), r)))))), Cd = (e) => F(vd, (t) => bu((n) => dd(t, (t) => Su(e(t), n)))), wd = (function() {
+}), Sd = (e, t, n) => bu((r) => Hd((i) => F(vd, (a) => Zl(n?.interruptible ? i(e) : e, (e) => dd(a, (n) => Su(t(e, n), r)))))), Cd = (e) => F(vd, (t) => bu((n) => dd(t, (t) => Su(e(t), n)))), wd = function() {
 	let e = mn({
 		op: "OnExit",
 		[Wt](e) {
@@ -4480,7 +4480,7 @@ var Hce = function(e, t) {
 		this.effect = e, this.onExit = t, this.interruptible = n;
 	};
 	return t.prototype = e, t;
-})(), Td = (e, t, n) => new wd(e, t, n), Ed = (e, t) => {
+}(), Td = (e, t, n) => new wd(e, t, n), Ed = (e, t) => {
 	e._stack.push(new wd(void 0, t, void 0));
 }, Dd = c(2, Td), rle = c(2, (e, t) => Dd(e, (e) => t)), Od = c(3, (e, t, n) => Dd(e, (e) => t(e) ? n(e) : P)), kd = c(3, (e, t, n) => Dd(e, (e) => {
 	let r = t(e);
@@ -4702,7 +4702,13 @@ var Hce = function(e, t) {
 	}), r);
 })), wle = M({}), Tle = $n(au), Ele = er(au, F), Dle = Qn(au), Ole = c((e) => Xt(e[0]), (e, t) => C((n) => (tp(), M(tf(n, e, t?.startImmediately, !1, t?.uninterruptible ?? !1))))), tf = (e, t, n = !1, r = !1, i = !1) => {
 	let a = e, o = i === "inherit" ? a.interruptible : !i, s = new ll(a.context, o);
-	return r || (a.children().add(s), s._parent = a), n ? s.evaluate(t) : (s._asyncContext = sl(), a.currentDispatcher.scheduleTask(() => s.evaluate(t), 0)), s;
+	return typeof document < "u" && typeof CustomEvent < "u" && document.dispatchEvent(new CustomEvent("effectV4Viz", { detail: {
+		type: "fiber:created",
+		id: s.id,
+		creatorId: e.id,
+		daemon: r,
+		timestamp: typeof performance < "u" ? performance.now() : Date.now()
+	} })), r || (a.children().add(s), s._parent = a), n ? s.evaluate(t) : (s._asyncContext = sl(), a.currentDispatcher.scheduleTask(() => s.evaluate(t), 0)), s;
 }, nf = c((e) => Xt(e[0]), (e, t) => C((n) => M(tf(n, e, t?.startImmediately, !0, t?.uninterruptible)))), kle = (e) => C((t) => {
 	let n = t._children && new Set(t._children), r = t.interruptible;
 	return Td(e, (e) => {
@@ -4919,7 +4925,7 @@ var Hce = function(e, t) {
 			return N(() => clearTimeout(r));
 		}) : Nl;
 	}
-}, Tf = BigInt(1e6), Ef = (function() {
+}, Tf = BigInt(1e6), Ef = function() {
 	let e = globalThis.process?.hrtime;
 	if (typeof e?.bigint == "function") return () => e.bigint();
 	if (typeof performance < "u" && typeof performance.now == "function") return () => BigInt(Math.round(performance.now() * 1e6));
@@ -4928,7 +4934,7 @@ var Hce = function(e, t) {
 		let e = BigInt(Date.now()) * Tf;
 		return e > t && (t = e), t;
 	};
-})(), iue = (function() {
+}(), iue = function() {
 	let e = BigInt(1e9), t;
 	return () => {
 		let n = Ef(), r = BigInt(Date.now()) * Tf;
@@ -4939,7 +4945,7 @@ var Hce = function(e, t) {
 		}
 		return t + n;
 	};
-})(), Df = (e) => C((t) => e(t.getRef(Cf))), Of = (e) => Df((t) => t.sleep(ys(e))), kf = Df((e) => e.currentTimeMillis), aue = Df((e) => e.currentTimeNanos), oue = Df((e) => e.monotonicTimeNanos), Af = "~effect/Cause/TimeoutError", sue = (e) => b(e, Af), jf = class extends wn("TimeoutError") {
+}(), Df = (e) => C((t) => e(t.getRef(Cf))), Of = (e) => Df((t) => t.sleep(ys(e))), kf = Df((e) => e.currentTimeMillis), aue = Df((e) => e.currentTimeNanos), oue = Df((e) => e.monotonicTimeNanos), Af = "~effect/Cause/TimeoutError", sue = (e) => b(e, Af), jf = class extends wn("TimeoutError") {
 	[Af] = Af;
 	constructor(e) {
 		super({ message: e });
@@ -29034,7 +29040,7 @@ function bJe(e) {
 		...globalThis.process?.env,
 		BASE_URL: "/",
 		DEV: !1,
-		MODE: "production",
+		MODE: "effect-bundle",
 		PROD: !0,
 		SSR: !1
 	}, e)).load(n)));

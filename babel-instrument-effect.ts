@@ -1,85 +1,57 @@
-import type {
-  NodePath,
-  PluginObj,
-  types as t,
-  template as tpl,
-} from "@babel/core";
-import syntaxTypeScript from "@babel/plugin-syntax-typescript";
+import type { PluginObj } from "@babel/core";
+import { template } from "@babel/core";
 
-interface BabelAPI {
-  types: typeof t;
-  template: typeof tpl;
-}
+export default function instrumentEffect(): PluginObj {
+  let instrumented = false;
 
-export default function myCustomTsPlugin({
-  types,
-  template,
-}: BabelAPI): PluginObj {
   return {
     name: "instrument-effect",
-    inherits: syntaxTypeScript,
     visitor: {
-      VariableDeclarator(nodePath, pluginPass) {
-        const { id, init } = nodePath.node;
-
-        if (!types.isIdentifier(id) || !types.isArrowFunctionExpression(init))
-          return;
-        if (id.name !== "forkUnsafe") return;
-        if (!types.isBlockStatement(init.body)) return;
-        const ifNotDaemonStatementIdx = init.body.body.findIndex((n) => {
-          if (
-            types.isIfStatement(n) &&
-            types.isUnaryExpression(n.test) &&
-            n.test.operator === "!" &&
-            types.isIdentifier(n.test.argument) &&
-            n.test.argument.name === "daemon"
-          ) {
-            return true;
+      Program: {
+        enter() {
+          instrumented = false;
+        },
+        exit(path) {
+          if (!instrumented) {
+            throw path.buildCodeFrameError(
+              "Could not find the expected forkUnsafe implementation in Effect",
+            );
           }
+        },
+      },
+      VariableDeclarator(path) {
+        if (!path.get("id").isIdentifier({ name: "forkUnsafe" })) return;
+        const init = path.get("init");
+        if (!init.isArrowFunctionExpression()) return;
+        const body = init.get("body");
+        if (!body.isBlockStatement()) return;
+        const insertionPoint = body.get("body").find((statement) => {
+          if (!statement.isIfStatement()) return false;
+          const test = statement.get("test");
+          return (
+            test.isUnaryExpression({ operator: "!" }) &&
+            test.get("argument").isIdentifier({ name: "daemon" })
+          );
         });
+        if (!insertionPoint) return;
 
-        if (ifNotDaemonStatementIdx === -1) return;
-        const ifNotDaemonStatementPath: NodePath = pluginPass.get(
-          `init.body.body.${ifNotDaemonStatementIdx}`,
+        insertionPoint.insertBefore(
+          template.statement.ast(`
+            if (typeof document !== "undefined" && typeof CustomEvent !== "undefined") {
+              document.dispatchEvent(new CustomEvent("effectV4Viz", {
+                detail: {
+                  type: "fiber:created",
+                  id: child.id,
+                  creatorId: parent.id,
+                  daemon,
+                  timestamp: typeof performance !== "undefined" ? performance.now() : Date.now()
+                }
+              }));
+            }
+          `),
         );
 
-        const buildCustomEvtTemplate = template.statement(`
-          const %%EVT_NAME%% = new CustomEvent("effectV4Viz", {
-            detail: %%DETAIL%%,
-            bubbles: true,
-            cancelable: true
-          });
-        `);
-
-        const buildEvtDispatchTemplate = template.statement(
-          `document.dispatchEvent(%%EVT_NAME%%);`,
-        );
-
-        const fiberCreatedEvt = buildCustomEvtTemplate({
-          EVT_NAME: "fiberCreated",
-          DETAIL: {
-            type: "fiber:created",
-            id: types.memberExpression(
-              types.identifier("child"),
-              types.identifier("id"),
-            ),
-            creatorId: types.memberExpression(
-              types.identifier("parent"),
-              types.identifier("id"),
-            ),
-            timestamp: types.memberExpression(
-              types.identifier("performance"),
-              types.callExpression(types.identifier("now"), []),
-            ),
-          },
-        });
-
-        const evtDispatch = buildEvtDispatchTemplate({
-          EVT_NAME: "fiberCreated",
-        });
-
-        nodePath.insertBefore(fiberCreatedEvt);
-        ifNotDaemonStatementPath.insertBefore(evtDispatch);
+        instrumented = true;
       },
     },
   };
