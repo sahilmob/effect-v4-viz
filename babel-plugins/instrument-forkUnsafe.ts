@@ -5,7 +5,7 @@ export default function instrumentEffect(): PluginObj {
   let instrumented = false;
 
   return {
-    name: "instrument-effect",
+    name: "instrument-forkUnsafe",
     visitor: {
       Program: {
         enter() {
@@ -52,11 +52,12 @@ export default function instrumentEffect(): PluginObj {
         );
 
         const consequent = insertionPoint.get("consequent");
-        if (consequent.isBlockStatement()) {
-          const firstStatement = consequent.get("body")?.[0];
-          if (firstStatement) {
-            firstStatement.insertBefore(
-              template.statement.ast(`
+        if (!consequent.isBlockStatement()) return;
+        const secondStatement = consequent.get("body")?.[1];
+        if (!secondStatement) return;
+
+        secondStatement.insertAfter(
+          template.statement.ast(`
               if (typeof document !== "undefined" && typeof CustomEvent !== "undefined") {
                 document.dispatchEvent(new CustomEvent("effectV4Viz", {
                   detail: {
@@ -68,9 +69,7 @@ export default function instrumentEffect(): PluginObj {
                 }));
               }
             `),
-            );
-          }
-        }
+        );
 
         instrumented = true;
       },

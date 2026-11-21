@@ -1,7 +1,7 @@
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import { defineConfig } from "vite";
-import instrumentEffect from "./babel-instrument-effect.ts";
+import instrumentUnsafe from "./babel-plugins/instrument-forkUnsafe.ts";
 
 export default defineConfig(({ mode }) => {
   if (mode === "effect-bundle") {
@@ -18,9 +18,10 @@ export default defineConfig(({ mode }) => {
       },
       plugins: [
         babel({
-          include: /[\\/]node_modules[\\/]effect[\\/]src[\\/]internal[\\/]effect\.ts$/,
+          include:
+            /[\\/]node_modules[\\/]effect[\\/]src[\\/]internal[\\/]effect\.ts$/,
           exclude: /\0rolldown\/runtime\.js/,
-          plugins: [instrumentEffect],
+          plugins: [instrumentUnsafe],
         }),
       ],
     };

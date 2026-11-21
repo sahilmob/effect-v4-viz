@@ -4708,7 +4708,12 @@ var Hce = function(e, t) {
 		creatorId: e.id,
 		daemon: r,
 		timestamp: typeof performance < "u" ? performance.now() : Date.now()
-	} })), r || (a.children().add(s), s._parent = a), n ? s.evaluate(t) : (s._asyncContext = sl(), a.currentDispatcher.scheduleTask(() => s.evaluate(t), 0)), s;
+	} })), r || (a.children().add(s), s._parent = a, typeof document < "u" && typeof CustomEvent < "u" && document.dispatchEvent(new CustomEvent("effectV4Viz", { detail: {
+		type: "fiber:supervision-established",
+		id: s.id,
+		creatorId: e.id,
+		timestamp: typeof performance < "u" ? performance.now() : Date.now()
+	} }))), n ? s.evaluate(t) : (s._asyncContext = sl(), a.currentDispatcher.scheduleTask(() => s.evaluate(t), 0)), s;
 }, nf = c((e) => Xt(e[0]), (e, t) => C((n) => M(tf(n, e, t?.startImmediately, !0, t?.uninterruptible)))), kle = (e) => C((t) => {
 	let n = t._children && new Set(t._children), r = t.interruptible;
 	return Td(e, (e) => {
