@@ -1,7 +1,7 @@
 import type { PluginObj } from "@babel/core";
 import { template } from "@babel/core";
 
-export default function instrumentEffect(): PluginObj {
+export default function instrumentForkUnsafe(): PluginObj {
   let instrumented = false;
 
   return {

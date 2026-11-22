@@ -3752,7 +3752,11 @@ var mc = (e) => e < 256 ? pc[e] : 255, fse = /* @__PURE__ */ t({
 	}
 })(), sl = () => ol === void 0 ? void 0 : new ol("effect/Fiber"), cl = () => globalThis[Tt], ll = class {
 	constructor(e, t = !0) {
-		this.setContext(e), this.id = ++kse.id, this.currentOpCount = 0, this.interruptible = t, this._stack = [], this._observers = void 0, this._exit = void 0, this._children = void 0, this._interruptedCause = void 0, this._yielded = void 0, this._autoYielded = !1, this._running = !1, this._deferredInterrupt = !1, this._parent = void 0, this._asyncContext = void 0, this.cache.runtimeMetrics?.recordFiberStart(this.context);
+		this.setContext(e), this.id = ++kse.id, this.currentOpCount = 0, this.interruptible = t, this._stack = [], this._observers = void 0, this._exit = void 0, this._children = void 0, this._interruptedCause = void 0, this._yielded = void 0, this._autoYielded = !1, this._running = !1, this._deferredInterrupt = !1, this._parent = void 0, this._asyncContext = void 0, this.cache.runtimeMetrics?.recordFiberStart(this.context), typeof document < "u" && typeof CustomEvent < "u" && document.dispatchEvent(new CustomEvent("effectV4Viz", { detail: {
+			type: "fiber:constructed",
+			id: this.id,
+			timestamp: typeof performance < "u" ? performance.now() : Date.now()
+		} }));
 	}
 	get [al]() {
 		return Ose;
