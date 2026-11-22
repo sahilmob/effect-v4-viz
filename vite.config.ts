@@ -1,6 +1,8 @@
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import { defineConfig } from "vite";
+import path from "path";
+import tailwindcss from "@tailwindcss/vite";
 import instrumentUnsafe from "./babel-plugins/instrument-forkUnsafe.ts";
 import instrumentFiberImplConstructor from "./babel-plugins/instrument-FiberImpl-constructor.ts";
 
@@ -29,6 +31,15 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
+    plugins: [
+      react(),
+      tailwindcss(),
+      babel({ presets: [reactCompilerPreset()] }),
+    ],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+      },
+    },
   };
 });

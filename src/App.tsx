@@ -13,9 +13,12 @@ function App() {
   };
 
   return (
-    <Editor
-      height="90vh"
-      defaultValue={`import { Effect, Fiber } from "effect"
+    <div className="flex flex-col h-full">
+      <div className="flex flex-1">
+        <div className="flex-1">
+          <Editor
+            className="h-full w-full"
+            defaultValue={`import { Effect, Fiber } from "effect"
 
 
 const task = Effect.fn("task")(function* (id: number){
@@ -30,11 +33,16 @@ const rootEffect = Effect.gen(function*(){
     yield* Fiber.join(fiber2);
 });
         `}
-      theme="vs-dark"
-      path="file:///main.ts"
-      defaultLanguage="typescript"
-      beforeMount={handleOnBeforeMount}
-    />
+            theme="vs-dark"
+            path="file:///main.ts"
+            defaultLanguage="typescript"
+            beforeMount={handleOnBeforeMount}
+          />
+        </div>
+        <div className="flex-1">vis</div>
+      </div>
+      <div className="h-[60px] w-full bg-red-100">controls</div>
+    </div>
   );
 }
 
