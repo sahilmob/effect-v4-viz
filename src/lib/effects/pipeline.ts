@@ -1,6 +1,6 @@
 import { Context } from "effect";
-import { Atom } from "effect/reactivity";
-import { ensuring, gen, provideService, sync } from "effect/Effect";
+import { Atom, AtomRegistry } from "effect/reactivity";
+import { ensuring, gen, provide, provideService, sync } from "effect/Effect";
 
 import { runningAtom } from "@/atoms/running";
 import bundler, { BundlerService, BundlerLive } from "./bundler";
@@ -18,6 +18,7 @@ const program = gen(function* () {
 const createRunnable = (src: string) =>
   provideService(program, SrcService, src)
     .pipe(provideService(BundlerService, BundlerLive))
+    .pipe(provide(AtomRegistry.layer))
     .pipe(ensuring(sync(() => Atom.set(runningAtom, false))));
 
 export default createRunnable;

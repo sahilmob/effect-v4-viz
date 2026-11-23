@@ -1,41 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import Editor, { type Monaco } from "@monaco-editor/react";
-import esbuildWasmUrl from "esbuild-wasm/esbuild.wasm?url";
-import { build, initialize, type Plugin } from "esbuild-wasm";
 import { Play as PalyIcon, Pause as PauseIcon } from "lucide-react";
 
+import pipeline from "@/lib/effects/pipeline";
 import { Button } from "@/components/ui/button";
 import { runningAtom, userCodeAtom } from "@/atoms";
 import { registerEffectTypes } from "@/lib/helpers/setup-effect-types";
-
-const effectPlugin: Plugin = {
-  name: "instrumented-effect",
-  setup(build) {
-    build.onResolve({ filter: /^effect$/ }, () => ({
-      path: "effect",
-      namespace: "instrumented-effect",
-    }));
-
-    build.onLoad(
-      { filter: /.*/, namespace: "instrumented-effect" },
-      async () => {
-        const response = await fetch("/effect/effect.js");
-
-        if (!response.ok) {
-          throw new Error(`Failed to load Effect: ${response.status}`);
-        }
-
-        return {
-          contents: await response.text(),
-          loader: "js",
-        };
-      },
-    );
-  },
-};
-
-const esbuildReady = initialize({ wasmURL: esbuildWasmUrl });
+import { runPromise } from "effect/Effect";
 
 const EditorWrapper = () => {
   const typesRegistered = useRef(false);
@@ -61,35 +33,13 @@ const EditorWrapper = () => {
 };
 
 function App() {
+  const running = useAtomValue(runningAtom);
   const userCode = useAtomValue(userCodeAtom);
-  const [running, setRunning] = useAtom(runningAtom);
-
-  useEffect(() => {
-    const listenToEffectVizEvents = (e: any) => {};
-
-    window.addEventListener("effectV4Viz", listenToEffectVizEvents);
-
-    return () =>
-      window.removeEventListener("effectV4Viz", listenToEffectVizEvents);
-  }, []);
 
   const handleRun = async () => {
-    setRunning((v) => !v);
-    await esbuildReady;
-    const buildResult = await build({
-      stdin: {
-        contents: userCode,
-        sourcefile: "main.ts",
-        loader: "ts",
-      },
-      bundle: true,
-      format: "esm",
-      platform: "browser",
-      write: false,
-      plugins: [effectPlugin],
-    });
+    const result = await runPromise(pipeline(userCode));
 
-    console.log(buildResult);
+    console.log(result);
   };
 
   return (
