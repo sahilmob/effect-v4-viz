@@ -5,14 +5,7 @@ import {
   type BuildOptions,
   type BuildResult,
 } from "esbuild-wasm";
-import {
-  type Effect,
-  fail,
-  fn,
-  promise,
-  succeed,
-  provideService,
-} from "effect/Effect";
+import { type Effect, fail, fn, promise, succeed } from "effect/Effect";
 import { Context } from "effect";
 import esbuildWasmUrl from "esbuild-wasm/esbuild.wasm?url";
 
@@ -42,7 +35,7 @@ const effectPlugin: Plugin = {
   },
 };
 
-class BundlerService extends Context.Service<
+export class BundlerService extends Context.Service<
   BundlerService,
   {
     readonly initialize: Effect<void>;
@@ -54,7 +47,7 @@ class BundlerService extends Context.Service<
 
 type BundlerLive = Context.Service.Shape<typeof BundlerService>;
 
-const BundlerLive: BundlerLive = {
+export const BundlerLive: BundlerLive = {
   initialize: promise(() => initialize({ wasmURL: esbuildWasmUrl })),
   bundle: (src: string) =>
     promise(() =>
@@ -85,3 +78,5 @@ const program = fn("pipeline")(function* (src: string) {
 
   return yield* succeed(result.outputFiles);
 });
+
+export default program;
