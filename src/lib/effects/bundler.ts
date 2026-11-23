@@ -5,9 +5,12 @@ import {
   type BuildOptions,
   type BuildResult,
 } from "esbuild-wasm";
-import { type Effect, fail, fn, promise, succeed } from "effect/Effect";
+import { type Effect, fail, gen, promise, succeed } from "effect/Effect";
 import { Context } from "effect";
+import { Atom } from "effect/reactivity";
 import esbuildWasmUrl from "esbuild-wasm/esbuild.wasm?url";
+
+import { userCodeAtom } from "@/atoms";
 
 const effectPlugin: Plugin = {
   name: "instrumented-effect",
@@ -66,8 +69,9 @@ export const BundlerLive: BundlerLive = {
     ),
 };
 
-const program = fn("pipeline")(function* (src: string) {
+const program = gen(function* () {
   const bundlerService = yield* BundlerService;
+  const src = yield* Atom.get(userCodeAtom);
   yield* bundlerService.initialize;
 
   const result = yield* bundlerService.bundle(src);

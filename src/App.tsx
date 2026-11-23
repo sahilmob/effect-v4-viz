@@ -3,11 +3,11 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import Editor, { type Monaco } from "@monaco-editor/react";
 import { Play as PalyIcon, Pause as PauseIcon } from "lucide-react";
 
+import { runPromise } from "effect/Effect";
 import pipeline from "@/lib/effects/pipeline";
 import { Button } from "@/components/ui/button";
 import { runningAtom, userCodeAtom } from "@/atoms";
 import { registerEffectTypes } from "@/lib/helpers/setup-effect-types";
-import { runPromise } from "effect/Effect";
 
 const EditorWrapper = () => {
   const typesRegistered = useRef(false);
@@ -34,10 +34,9 @@ const EditorWrapper = () => {
 
 function App() {
   const running = useAtomValue(runningAtom);
-  const userCode = useAtomValue(userCodeAtom);
 
   const handleRun = async () => {
-    const result = await runPromise(pipeline(userCode));
+    const result = await runPromise(pipeline);
 
     console.log(result);
   };
