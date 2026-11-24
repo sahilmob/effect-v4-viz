@@ -1,7 +1,3 @@
-import { toast } from "sonner";
-import { useContext, useRef } from "react";
-import { AtomRegistry } from "effect/reactivity";
-import Editor, { type Monaco } from "@monaco-editor/react";
 import {
   catchTag,
   fail,
@@ -9,7 +5,11 @@ import {
   provideService,
   runPromiseExit,
 } from "effect/Effect";
+import { toast } from "sonner";
 import { Cause, Exit } from "effect";
+import { AtomRegistry } from "effect/reactivity";
+import { useContext, useEffect, useRef } from "react";
+import Editor, { type Monaco } from "@monaco-editor/react";
 import { Play as PalyIcon, Pause as PauseIcon } from "lucide-react";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 
@@ -47,24 +47,31 @@ function App() {
   const running = useAtomValue(runningAtom);
   const registry = useContext(RegistryContext);
 
+  useEffect(() => {
+    const handler = (e: any) => {
+      console.log({ e });
+    };
+
+    document.addEventListener("effectV4Viz", handler);
+
+    return () => document.removeEventListener("effectV4Viz", handler);
+  }, []);
+
   const handleRun = async () => {
     const context = await bundleContext;
     const exit = await runPromiseExit(
       pipeline.pipe(
         provide(context),
         provideService(AtomRegistry.AtomRegistry, registry),
-        catchTag("InitializationFailure", () => {
-          return fail("Initialization Failed");
-        }),
+        catchTag("InitializationFailure", () => fail("Initialization Failed")),
+        catchTag("BundlingFailed", () => fail("Bundling Failed")),
+        catchTag("EvaluationFailed", () => fail("Evaluation Failed")),
       ),
     );
 
-    Exit.match(exit, {
-      onFailure: (cause) => {
-        toast.error(Cause.pretty(cause));
-      },
-      onSuccess: (value) => console.log(value),
-    });
+    if (Exit.isFailure(exit)) {
+      toast.error(Cause.pretty(exit.cause));
+    }
   };
 
   return (
