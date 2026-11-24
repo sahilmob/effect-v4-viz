@@ -5,10 +5,19 @@ import {
   type BuildOptions,
   type BuildResult,
 } from "esbuild-wasm";
-import { type Effect, fail, gen, promise, succeed } from "effect/Effect";
-import { Context } from "effect";
+import {
+  type Effect,
+  cachedWithTTL,
+  gen,
+  promise,
+  runPromise,
+  runSync,
+  tryPromise,
+  uninterruptible,
+} from "effect/Effect";
 import { Atom } from "effect/reactivity";
 import esbuildWasmUrl from "esbuild-wasm/esbuild.wasm?url";
+import { Context, Data, Duration, Exit, Layer, Scope } from "effect";
 
 import { userCodeAtom } from "@/atoms";
 
@@ -38,36 +47,57 @@ const effectPlugin: Plugin = {
   },
 };
 
+class InitializationFailure extends Data.TaggedError("InitializationFailure")<{
+  readonly cause: unknown;
+}> {}
+
 export class BundlerService extends Context.Service<
   BundlerService,
   {
-    readonly initialize: Effect<void>;
-    readonly bundle: (
-      src: string,
-    ) => Effect<BuildResult<BuildOptions>, Array<string>>;
+    readonly initialize: Effect<void, InitializationFailure>;
+    readonly bundle: (src: string) => Effect<BuildResult<BuildOptions>>;
   }
 >()("BundlerService") {}
 
-type BundlerLive = Context.Service.Shape<typeof BundlerService>;
+export const BundlerLayer = Layer.effect(BundlerService)(
+  gen(function* () {
+    const initializeOnce = yield* cachedWithTTL(
+      uninterruptible(
+        tryPromise({
+          try: () => initialize({ wasmURL: esbuildWasmUrl }),
+          catch: (cause) => new InitializationFailure({ cause }),
+        }),
+      ),
+      (exit) => (Exit.isSuccess(exit) ? Duration.infinity : 0),
+    );
 
-export const BundlerLive: BundlerLive = {
-  initialize: promise(() => initialize({ wasmURL: esbuildWasmUrl })),
-  bundle: (src: string) =>
-    promise(() =>
-      build({
-        stdin: {
-          contents: src,
-          sourcefile: "main.ts",
-          loader: "ts",
-        },
-        bundle: true,
-        format: "esm",
-        platform: "browser",
-        write: false,
-        plugins: [effectPlugin],
-      }),
-    ),
-};
+    return {
+      initialize: initializeOnce,
+      bundle: (src: string) =>
+        promise(() =>
+          build({
+            stdin: {
+              contents: src,
+              sourcefile: "main.ts",
+              loader: "ts",
+            },
+            bundle: true,
+            format: "esm",
+            platform: "browser",
+            write: false,
+            plugins: [effectPlugin],
+          }),
+        ),
+    };
+  }),
+);
+
+const scope = runSync(Scope.make());
+export const bundleContext = runPromise(
+  Layer.buildWithScope(BundlerLayer, scope),
+);
+
+export const disposeBundler = () => runPromise(Scope.close(scope, Exit.void));
 
 const program = gen(function* () {
   const bundlerService = yield* BundlerService;
@@ -75,12 +105,7 @@ const program = gen(function* () {
   yield* bundlerService.initialize;
 
   const result = yield* bundlerService.bundle(src);
-
-  if (result.errors.length > 0) {
-    return yield* fail(result.errors);
-  }
-
-  return yield* succeed(result.outputFiles);
+  return result.outputFiles;
 });
 
 export default program;
