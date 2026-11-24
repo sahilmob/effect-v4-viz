@@ -1,14 +1,23 @@
+import { toast } from "sonner";
 import { useContext, useRef } from "react";
 import { AtomRegistry } from "effect/reactivity";
 import Editor, { type Monaco } from "@monaco-editor/react";
-import { provide, provideService, runPromise } from "effect/Effect";
+import {
+  catchTag,
+  fail,
+  provide,
+  provideService,
+  runPromiseExit,
+} from "effect/Effect";
+import { Cause, Exit } from "effect";
 import { Play as PalyIcon, Pause as PauseIcon } from "lucide-react";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 
+import pipeline from "@/lib/effects/pipeline";
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
 import { runningAtom, userCodeAtom } from "@/atoms";
 import { bundleContext } from "./lib/effects/bundler";
-import pipeline from "@/lib/effects/pipeline";
 import { registerEffectTypes } from "@/lib/helpers/setup-effect-types";
 
 const EditorWrapper = () => {
@@ -40,14 +49,22 @@ function App() {
 
   const handleRun = async () => {
     const context = await bundleContext;
-    const result = await runPromise(
+    const exit = await runPromiseExit(
       pipeline.pipe(
         provide(context),
         provideService(AtomRegistry.AtomRegistry, registry),
+        catchTag("InitializationFailure", () => {
+          return fail("Initialization Failed");
+        }),
       ),
     );
 
-    console.log(result);
+    Exit.match(exit, {
+      onFailure: (cause) => {
+        toast.error(Cause.pretty(cause));
+      },
+      onSuccess: (value) => console.log(value),
+    });
   };
 
   return (
@@ -67,6 +84,7 @@ function App() {
           {running ? <PauseIcon /> : <PalyIcon />}
         </Button>
       </div>
+      <Toaster position="bottom-right" richColors />
     </div>
   );
 }
