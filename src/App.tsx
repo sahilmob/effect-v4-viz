@@ -68,7 +68,7 @@ function App() {
             onClick={handleRun}
             disabled={running}
           >
-            {running ? <PauseIcon /> : <PalyIcon />}
+            {running ? <Spinner /> : <PalyIcon />}
           </Button>
         </div>
         <Toaster position="bottom-right" richColors />
