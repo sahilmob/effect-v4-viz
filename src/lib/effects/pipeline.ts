@@ -4,7 +4,7 @@ import { ensuring, fail, gen } from "effect/Effect";
 
 import bundler from "./bundler";
 import evaluator from "./evaluator";
-import { runningAtom } from "@/atoms/running";
+import { runningAtom } from "@/lib/atoms/running";
 
 class BundlingFailed extends Data.TaggedError("BundlingFailed") {}
 

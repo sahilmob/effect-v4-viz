@@ -19,7 +19,7 @@ import { Atom } from "effect/reactivity";
 import esbuildWasmUrl from "esbuild-wasm/esbuild.wasm?url";
 import { Context, Data, Duration, Exit, Layer, Scope } from "effect";
 
-import { userCodeAtom } from "@/atoms";
+import { userCodeAtom } from "@/lib/atoms";
 
 const effectPlugin: Plugin = {
   name: "instrumented-effect",

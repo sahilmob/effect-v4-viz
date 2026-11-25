@@ -16,8 +16,8 @@ import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import pipeline from "@/lib/effects/pipeline";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { runningAtom, userCodeAtom } from "@/atoms";
-import { bundleContext } from "./lib/effects/bundler";
+import { bundleContext } from "@/lib/effects/bundler";
+import { runningAtom, userCodeAtom } from "@/lib/atoms";
 import { registerEffectTypes } from "@/lib/helpers/setup-effect-types";
 
 const EditorWrapper = () => {
