@@ -19,3 +19,9 @@ type EffectV4VizEventDetail =
     };
 
 export type EffectV4VizEvent = CustomEvent<EffectV4VizEventDetail>;
+
+declare global {
+  interface DocumentEventMap {
+    effectV4Viz: EffectV4VizEvent;
+  }
+}
