@@ -1,4 +1,5 @@
 import {
+  stop,
   build,
   initialize,
   type Plugin,
@@ -7,11 +8,13 @@ import {
 } from "esbuild-wasm";
 import {
   type Effect,
+  addFinalizer,
   cachedWithTTL,
   gen,
   promise,
   runPromise,
   runSync,
+  sync,
   tryPromise,
   uninterruptible,
 } from "effect/Effect";
@@ -62,6 +65,7 @@ export class BundlerService extends Context.Service<
 export const BundlerLayer = Layer.effect(
   BundlerService,
   gen(function* () {
+    yield* addFinalizer(() => sync(stop));
     const initializeOnce = yield* cachedWithTTL(
       uninterruptible(
         tryPromise({
