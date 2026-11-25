@@ -5,7 +5,7 @@ import { ensuring, fail, gen } from "effect/Effect";
 import bundler from "./bundler";
 import evaluator from "./evaluator";
 import { runningAtom } from "@/lib/atoms/running";
-import { FiberGraphService } from "@/lib/fiber-graph";
+import { FiberGraphService } from "@/lib/effects/fiber-graph";
 
 class BundlingFailed extends Data.TaggedError("BundlingFailed") {}
 

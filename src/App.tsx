@@ -13,13 +13,13 @@ import { Play as PalyIcon } from "lucide-react";
 import { AtomRegistry } from "effect/reactivity";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 
-import Editor from "./Editor";
+import Editor from "@/Editor";
 import pipeline from "@/lib/effects/pipeline";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { Toaster } from "@/components/ui/sonner";
+import { Spinner } from "@/components/ui/spinner";
 import { bundleContext } from "@/lib/effects/bundler";
-import { graphContext } from "@/lib/effects/graph-context";
+import { graphContext } from "@/lib/effects/fiber-graph";
 import { fiberGraphAtom, runningAtom } from "@/lib/atoms";
 
 const graphOptions = { width: "100%", height: undefined };
