@@ -9,42 +9,26 @@ import { toast } from "sonner";
 import { Cause, Exit } from "effect";
 import { Graphviz } from "graphviz-react";
 import { AtomRegistry } from "effect/reactivity";
-import { Suspense, useContext, useEffect, useState } from "react";
+import { Suspense, useContext } from "react";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { Play as PalyIcon, Pause as PauseIcon } from "lucide-react";
 
 import Editor from "./Editor";
-import { runningAtom } from "@/lib/atoms";
+import { fiberGraphAtom, runningAtom } from "@/lib/atoms";
 import pipeline from "@/lib/effects/pipeline";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Toaster } from "@/components/ui/sonner";
-import type { EffectV4VizEvent } from "./lib/types";
 import { bundleContext } from "@/lib/effects/bundler";
-import { addEdge, resetGraph, toGraphViz } from "@/lib/fiber-graph";
 
 const graphOptions = { width: "100%", height: undefined };
 
 function App() {
   const running = useAtomValue(runningAtom);
   const registry = useContext(RegistryContext);
-  const [parentChildTree, setParentChildTree] = useState("");
-
-  useEffect(() => {
-    const handler = (e: EffectV4VizEvent) => {
-      if (e.detail.type === "fiber:supervision-established") {
-        addEdge(e.detail.creatorId, e.detail.id);
-        setParentChildTree(toGraphViz());
-      }
-    };
-
-    document.addEventListener("effectV4Viz", handler);
-
-    return () => document.removeEventListener("effectV4Viz", handler);
-  }, [setParentChildTree]);
+  const parentChildTree = useAtomValue(fiberGraphAtom);
 
   const handleRun = async () => {
-    resetGraph();
     const context = await bundleContext;
     const exit = await runPromiseExit(
       pipeline.pipe(
