@@ -8,18 +8,19 @@ import {
 import { toast } from "sonner";
 import { Cause, Exit } from "effect";
 import { Graphviz } from "graphviz-react";
-import { AtomRegistry } from "effect/reactivity";
 import { Suspense, useContext } from "react";
+import { Play as PalyIcon } from "lucide-react";
+import { AtomRegistry } from "effect/reactivity";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { Play as PalyIcon, Pause as PauseIcon } from "lucide-react";
 
 import Editor from "./Editor";
-import { fiberGraphAtom, runningAtom } from "@/lib/atoms";
 import pipeline from "@/lib/effects/pipeline";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Toaster } from "@/components/ui/sonner";
 import { bundleContext } from "@/lib/effects/bundler";
+import { graphContext } from "@/lib/effects/graph-context";
+import { fiberGraphAtom, runningAtom } from "@/lib/atoms";
 
 const graphOptions = { width: "100%", height: undefined };
 
@@ -29,10 +30,11 @@ function App() {
   const parentChildTree = useAtomValue(fiberGraphAtom);
 
   const handleRun = async () => {
-    const context = await bundleContext;
+    const [context, graph] = await Promise.all([bundleContext, graphContext]);
     const exit = await runPromiseExit(
       pipeline.pipe(
         provide(context),
+        provide(graph),
         provideService(AtomRegistry.AtomRegistry, registry),
         catchTag("InitializationFailure", () => fail("Initialization Failed")),
         catchTag("BundlingFailed", () => fail("Bundling Failed")),

@@ -59,7 +59,8 @@ export class BundlerService extends Context.Service<
   }
 >()("BundlerService") {}
 
-export const BundlerLayer = Layer.effect(BundlerService)(
+export const BundlerLayer = Layer.effect(
+  BundlerService,
   gen(function* () {
     const initializeOnce = yield* cachedWithTTL(
       uninterruptible(
