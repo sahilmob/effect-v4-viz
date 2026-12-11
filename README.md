@@ -1,35 +1,92 @@
-# React + TypeScript + Vite
+# Effect Fiber Visualizer
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An interactive playground for exploring **concurrency and fiber relationships in Effect v4**.
 
-Currently, two official plugins are available:
+Write an Effect program in the browser, run it, and visualize the parent-child supervision relationships between fibers as a directed graph.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Built to better understand Effect's concurrency model and experiment with runtime instrumentation.
 
-## React Compiler
+## How it works
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+The application combines an interactive TypeScript editor, an instrumented Effect runtime, and a live graph visualization.
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+1. **Write an Effect program** using the Monaco editor, with Effect's TypeScript declarations available for editor support.
+2. **Bundle the program in the browser** using `esbuild-wasm`.
+3. **Instrument the Effect runtime** using custom Babel plugins that emit browser events when fibers are constructed, forked, and linked through supervision.
+4. **Execute the bundled program** and collect runtime events.
+5. **Build the fiber graph** using Effect's `Graph` module and render it with Graphviz.
 
-## Expanding the Oxlint configuration
+The instrumentation happens at build time rather than through modifications to the application's Effect programs.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Example
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```ts
+import { Effect, Fiber } from "effect";
+
+const task = Effect.fn("task")(function* (id: number) {
+  yield* Effect.succeed(`task ${id}`);
+});
+
+const program = Effect.gen(function* () {
+  const fiber1 = yield* Effect.forkChild(
+    task(1).pipe(Effect.delay("1 second")),
+  );
+
+  const fiber2 = yield* Effect.forkChild(task(2));
+
+  yield* Fiber.join(fiber1);
+  yield* Fiber.join(fiber2);
+});
+
+await Effect.runPromise(program);
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Running this program creates two child fibers whose supervision relationships can be explored in the graph.
+
+## Implementation
+
+The main pieces are:
+
+- **Runtime instrumentation:** custom Babel plugins targeting `FiberImpl` construction and `forkUnsafe` to emit fiber lifecycle and relationship events.
+- **Browser execution:** `esbuild-wasm` bundles user-authored TypeScript against the instrumented Effect runtime, which is then evaluated as an ES module.
+- **Graph construction:** Effect's `Graph` module maintains the directed fiber relationships and generates Graphviz DOT output.
+- **Reactive UI:** React and Effect Atom manage editor content, execution state, and graph updates.
+
+**Stack:** Effect v4, TypeScript, React, Monaco Editor, Babel, esbuild-wasm, Graphviz, Vite.
+
+## Run locally
+
+Requires Node.js and npm.
+
+```bash
+git clone https://github.com/sahilmob/effect-v4-viz.git
+cd effect-v4-viz
+
+npm install
+npm run dev
+```
+
+The development command first builds the instrumented Effect runtime, then starts the Vite development server.
+
+For a production build:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Current scope
+
+The visualization currently focuses on **fiber supervision relationships**, rather than providing a complete execution trace or timeline.
+
+It is an experimental learning and observability tool, not a production profiler. The runtime instrumentation depends on specific Effect v4 internals and may need updating as those internals change.
+
+## Motivation
+
+Effect makes it possible to express complex asynchronous and concurrent workflows declaratively. Understanding how those programs translate into fibers and runtime relationships is another challenge.
+
+This project explores those relationships visually, while experimenting with compiler instrumentation, runtime event collection, and interactive graph rendering.
+
+---
+
+Built by [Sahil Mobaidin](https://github.com/sahilmob).
