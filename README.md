@@ -17,6 +17,6 @@ Edit the example and press **Run**. Use **Stop** to interrupt a running program 
 
 ## How it works
 
-Monaco provides the editor and Effect types. A web worker bundles and runs the program with esbuild-wasm and an instrumented Effect runtime; fiber events are rendered as a Graphviz graph.
+Monaco provides the editor and Effect types. Custom Babel plugins instrument the Effect runtime to emit fiber events. A web worker bundles and runs the program with esbuild-wasm, and the events are rendered as a Graphviz graph.
 
 This is an experimental learning tool focused on supervision relationships, not a full execution trace or production profiler. Its instrumentation relies on Effect v4 internals.
