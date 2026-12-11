@@ -1,4 +1,4 @@
-type EffectV4VizEventDetail =
+export type EffectV4VizEventDetail =
   | {
       type: "fiber:supervision-established";
       id: number;

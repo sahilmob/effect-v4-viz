@@ -1,26 +1,15 @@
-import { Data } from "effect";
-import { Atom } from "effect/reactivity";
-import { ensuring, fail, gen } from "effect/Effect";
+import { Data, Effect } from "effect";
 
 import bundler from "./bundler";
 import evaluator from "./evaluator";
-import { runningAtom } from "@/lib/atoms/running";
-import { FiberGraphService } from "@/lib/effects/fiber-graph";
 
 class BundlingFailed extends Data.TaggedError("BundlingFailed") {}
 
-const program = gen(function* () {
-  yield* Atom.set(runningAtom, true);
-  const graph = yield* FiberGraphService;
-  yield* graph.start;
-  const bundlerResult = yield* bundler;
+const pipeline = (source: string) => Effect.gen(function* () {
+  const files = yield* bundler(source);
+  const output = files?.[0];
+  if (!output) return yield* Effect.fail(new BundlingFailed());
+  yield* evaluator(output.text);
+});
 
-  if (!bundlerResult) {
-    return yield* fail(new BundlingFailed());
-  }
-
-  return yield* evaluator(bundlerResult[0].text);
-}).pipe(ensuring(Atom.set(runningAtom, false)));
-
-export { program };
-export default program;
+export default pipeline;

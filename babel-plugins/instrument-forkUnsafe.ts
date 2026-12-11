@@ -37,16 +37,14 @@ export default function instrumentForkUnsafe(): PluginObj {
 
         insertionPoint.insertBefore(
           template.statement.ast(`
-            if (typeof document !== "undefined" && typeof CustomEvent !== "undefined") {
-              document.dispatchEvent(new CustomEvent("effectV4Viz", {
-                detail: {
+            if (typeof globalThis.__effectV4VizEmit === "function") {
+              globalThis.__effectV4VizEmit({
                   type: "fiber:created",
                   id: child.id,
                   creatorId: parent.id,
                   daemon,
                   timestamp: typeof performance !== "undefined" ? performance.now() : Date.now()
-                }
-              }));
+              });
             }
           `),
         );
@@ -58,15 +56,13 @@ export default function instrumentForkUnsafe(): PluginObj {
 
         secondStatement.insertAfter(
           template.statement.ast(`
-              if (typeof document !== "undefined" && typeof CustomEvent !== "undefined") {
-                document.dispatchEvent(new CustomEvent("effectV4Viz", {
-                  detail: {
+              if (typeof globalThis.__effectV4VizEmit === "function") {
+                globalThis.__effectV4VizEmit({
                     type: "fiber:supervision-established",
                     id: child.id,
                     creatorId: parent.id,
                     timestamp: typeof performance !== "undefined" ? performance.now() : Date.now()
-                  }
-                }));
+                });
               }
             `),
         );

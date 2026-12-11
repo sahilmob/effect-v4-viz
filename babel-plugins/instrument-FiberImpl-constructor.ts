@@ -33,14 +33,12 @@ export default function instrumentFiberImplConstructor(): PluginObj {
 
         lastStatement.insertAfter(
           template.statement.ast(`
-              if (typeof document !== "undefined" && typeof CustomEvent !== "undefined") {
-                document.dispatchEvent(new CustomEvent("effectV4Viz", {
-                  detail: {
+              if (typeof globalThis.__effectV4VizEmit === "function") {
+                globalThis.__effectV4VizEmit({
                     type: "fiber:constructed",
                     id: this.id,
                     timestamp: typeof performance !== "undefined" ? performance.now() : Date.now()
-                  }
-                }));
+                });
               }
             `),
         );

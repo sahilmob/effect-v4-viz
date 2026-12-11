@@ -1,49 +1,109 @@
-import {
-  fail,
-  provide,
-  catchTag,
-  provideService,
-  runPromiseExit,
-} from "effect/Effect";
 import { toast } from "sonner";
-import { Cause, Exit } from "effect";
+import { Context, Effect } from "effect";
 import { Graphviz } from "graphviz-react";
-import { Suspense, useContext } from "react";
-import { Play as PalyIcon } from "lucide-react";
+import { Suspense, useContext, useEffect, useRef, useState } from "react";
+import { Play as PlayIcon, Square as StopIcon } from "lucide-react";
 import { AtomRegistry } from "effect/reactivity";
-import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 
 import Editor from "@/Editor";
-import pipeline from "@/lib/effects/pipeline";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
-import { bundleContext } from "@/lib/effects/bundler";
-import { graphContext } from "@/lib/effects/fiber-graph";
-import { fiberGraphAtom, runningAtom } from "@/lib/atoms";
+import { FiberGraphService, graphContext } from "@/lib/effects/fiber-graph";
+import { fiberGraphAtom, runningAtom, userCodeAtom } from "@/lib/atoms";
+import type { WorkerRequest, WorkerResponse } from "@/lib/worker-protocol";
 
 const graphOptions = { width: "100%", height: undefined };
 
 function App() {
-  const running = useAtomValue(runningAtom);
+  const [running, setRunning] = useAtom(runningAtom);
   const registry = useContext(RegistryContext);
   const parentChildTree = useAtomValue(fiberGraphAtom);
+  const workerRef = useRef<Worker | null>(null);
+  const [hasWorker, setHasWorker] = useState(false);
+  const runIdRef = useRef(0);
+  const runningRef = useRef(false);
+
+  useEffect(() => () => {
+    runIdRef.current++;
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    runningRef.current = false;
+    registry.set(runningAtom, false);
+  }, [registry]);
 
   const handleRun = async () => {
-    const [context, graph] = await Promise.all([bundleContext, graphContext]);
-    const exit = await runPromiseExit(
-      pipeline.pipe(
-        provide(context),
-        provide(graph),
-        provideService(AtomRegistry.AtomRegistry, registry),
-        catchTag("InitializationFailure", () => fail("Initialization Failed")),
-        catchTag("BundlingFailed", () => fail("Bundling Failed")),
-        catchTag("EvaluationFailed", () => fail("Evaluation Failed")),
-      ),
-    );
+    const runId = ++runIdRef.current;
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    setHasWorker(false);
 
-    if (Exit.isFailure(exit)) {
-      toast.error(Cause.pretty(exit.cause));
+    if (runningRef.current) {
+      runningRef.current = false;
+      setRunning(false);
+      return;
+    }
+
+    runningRef.current = true;
+    setRunning(true);
+    const source = registry.get(userCodeAtom);
+    try {
+      const graph = Context.get(await graphContext, FiberGraphService);
+      if (runId !== runIdRef.current) return;
+      await Effect.runPromise(
+        graph.start.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
+      );
+      if (runId !== runIdRef.current) return;
+
+      const worker = new Worker(new URL("./lib/run-worker.ts", import.meta.url), {
+        type: "module",
+      });
+      workerRef.current = worker;
+      setHasWorker(true);
+      worker.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
+        if (runId !== runIdRef.current) return;
+        if (data.type === "event") {
+          document.dispatchEvent(new CustomEvent("effectV4Viz", { detail: data.detail }));
+          return;
+        }
+        runningRef.current = false;
+        setRunning(false);
+        if (data.type === "error") {
+          worker.terminate();
+          workerRef.current = null;
+          setHasWorker(false);
+          toast.error(data.message);
+        }
+      };
+      worker.onerror = (event) => {
+        if (runId !== runIdRef.current) return;
+        worker.terminate();
+        workerRef.current = null;
+        setHasWorker(false);
+        runningRef.current = false;
+        setRunning(false);
+        toast.error(event.message || "Worker failed");
+      };
+      worker.onmessageerror = () => {
+        if (runId !== runIdRef.current) return;
+        worker.terminate();
+        workerRef.current = null;
+        setHasWorker(false);
+        runningRef.current = false;
+        setRunning(false);
+        toast.error("Could not read a message from the worker");
+      };
+      const request: WorkerRequest = { type: "run", source };
+      worker.postMessage(request);
+    } catch (error) {
+      if (runId !== runIdRef.current) return;
+      workerRef.current?.terminate();
+      workerRef.current = null;
+      setHasWorker(false);
+      runningRef.current = false;
+      setRunning(false);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -68,10 +128,24 @@ function App() {
           <Button
             className="cursor-pointer"
             onClick={handleRun}
-            disabled={running}
+            aria-label={running ? "Stop run" : "Run code"}
           >
-            {running ? <Spinner /> : <PalyIcon />}
+            {running ? <StopIcon /> : <PlayIcon />}
           </Button>
+          {hasWorker && !running && (
+            <Button
+              className="ml-2 cursor-pointer"
+              aria-label="Stop remaining fibers"
+              onClick={() => {
+                runIdRef.current++;
+                workerRef.current?.terminate();
+                workerRef.current = null;
+                setHasWorker(false);
+              }}
+            >
+              <StopIcon />
+            </Button>
+          )}
         </div>
         <Toaster position="bottom-right" richColors />
       </div>

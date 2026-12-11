@@ -12,17 +12,12 @@ import {
   cachedWithTTL,
   gen,
   promise,
-  runPromise,
-  runSync,
   sync,
   tryPromise,
   uninterruptible,
 } from "effect/Effect";
-import { Atom } from "effect/reactivity";
 import esbuildWasmUrl from "esbuild-wasm/esbuild.wasm?url";
-import { Context, Data, Duration, Exit, Layer, Scope } from "effect";
-
-import { userCodeAtom } from "@/lib/atoms";
+import { Context, Data, Duration, Exit, Layer } from "effect";
 
 const effectPlugin: Plugin = {
   name: "instrumented-effect",
@@ -69,7 +64,7 @@ export const BundlerLayer = Layer.effect(
     const initializeOnce = yield* cachedWithTTL(
       uninterruptible(
         tryPromise({
-          try: () => initialize({ wasmURL: esbuildWasmUrl }),
+          try: () => initialize({ wasmURL: esbuildWasmUrl, worker: false }),
           catch: (cause) => new InitializationFailure({ cause }),
         }),
       ),
@@ -97,16 +92,8 @@ export const BundlerLayer = Layer.effect(
   }),
 );
 
-const scope = runSync(Scope.make());
-export const bundleContext = runPromise(
-  Layer.buildWithScope(BundlerLayer, scope),
-);
-
-export const disposeBundler = () => runPromise(Scope.close(scope, Exit.void));
-
-const program = gen(function* () {
+const program = (src: string) => gen(function* () {
   const bundlerService = yield* BundlerService;
-  const src = yield* Atom.get(userCodeAtom);
   yield* bundlerService.initialize;
 
   const result = yield* bundlerService.bundle(src);
